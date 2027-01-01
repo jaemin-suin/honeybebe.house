@@ -111,6 +111,23 @@ label{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-bott
 .tl dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:8px 0 0;font-size:14px}
 .tl dt{color:var(--mute);font-weight:700}
 .tl dd{margin:0}
+.bk{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:2px solid;font:inherit;text-align:start;cursor:pointer}
+.bk .bk-i{font-size:20px;line-height:1}
+.bk b{font-size:16px;font-weight:900}
+.bk span{font-size:14px;font-weight:700}
+.bk em{margin-left:auto;font-style:normal;font-size:13px;font-weight:800;white-space:nowrap;padding:4px 10px;border-radius:999px}
+.bk.need{background:var(--coraltint);border-color:var(--coral);color:var(--coral)}
+.bk.need em{background:var(--coral);color:#fff}
+.bk.ok{background:var(--greentint);border-color:var(--green);color:var(--green)}
+.bk.ok em{background:transparent;border:1px solid var(--green)}
+.tl.booking{border:2px solid var(--coral)}
+.bk-none{margin-top:8px;border:0;background:none;padding:2px 0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:2px solid var(--line);border-radius:12px;font-weight:800;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){border-color:var(--honey);background:var(--tint)}
+.seg label.need:has(input:checked){border-color:var(--coral);background:var(--coraltint);color:var(--coral)}
+.seg label.ok:has(input:checked){border-color:var(--green);background:var(--greentint);color:var(--green)}
 .phase{font-size:14px;font-weight:800;color:var(--honeyd);margin:8px 2px -4px}
 /* supplies */
 .sup .price{font-weight:800;font-size:15px;white-space:nowrap;text-align:right}
@@ -249,8 +266,8 @@ nav.tabs button[aria-current=page]::before{content:"";position:absolute;top:0;le
   <div class="wrap page">
     <h1>할 일</h1>
     <div class="tabs2" role="group" aria-label="할 일 종류">
-      <button type="button" data-sub="deadlines" aria-pressed="true">마감 일정</button>
-      <button type="button" data-sub="timeline" aria-pressed="false">주차별 검진</button>
+      <button type="button" data-sub="timeline" aria-pressed="true">주차별 검진</button>
+      <button type="button" data-sub="deadlines" aria-pressed="false">마감 일정</button>
     </div>
     <div id="s-deadlines" class="page" style="padding:0">
       <div class="head"><p class="small" id="dl-sum" style="margin:0"></p><button type="button" class="btn honey sm" id="dl-add">마감 추가</button></div>
@@ -371,6 +388,10 @@ nav.tabs button[aria-current=page]::before{content:"";position:absolute;top:0;le
     </div>
     <p class="small" style="margin:0" id="ftl-h"></p>
     <div class="row2">
+      <div><label for="ftl-book">예약</label><select id="ftl-book"><option value="">예약 없음</option><option value="필요">예약 필요</option><option value="완료">예약 완료</option></select></div>
+      <div><label for="ftl-time">예약 시간</label><input id="ftl-time" type="time"></div>
+    </div>
+    <div class="row2">
       <div><label for="ftl-phase">구분</label><select id="ftl-phase"><option>초기</option><option>중기</option><option>후기</option><option>출산</option><option>산후</option></select></div>
       <div><label for="ftl-req">필수/선택</label><input id="ftl-req" list="reqs" placeholder="필수"><datalist id="reqs"><option value="필수"><option value="권장"><option value="선택"><option value="해당 시"></datalist></div>
     </div>
@@ -382,6 +403,20 @@ nav.tabs button[aria-current=page]::before{content:"";position:absolute;top:0;le
     <div><label for="ftl-partner">아빠가 할 일</label><input id="ftl-partner"></div>
     <div><label for="ftl-note">메모 (검사 결과, 병원에서 들은 말 등)</label><textarea id="ftl-note"></textarea></div>
     <div class="acts"><button type="button" class="del" id="ftl-del">삭제</button><button type="button" class="btn ghost" data-close>취소</button><button class="btn">저장</button></div>
+  </form>
+  <form id="f-bk" hidden>
+    <h2>병원 예약</h2>
+    <p class="small" style="margin:0" id="fbk-exam"></p>
+    <div class="seg" role="radiogroup" aria-label="예약 상태">
+      <label class="ok"><input type="radio" name="fbk-s" value="완료">예약 완료</label>
+      <label class="need"><input type="radio" name="fbk-s" value="필요">예약 필요</label>
+      <label><input type="radio" name="fbk-s" value="">예약 없음</label>
+    </div>
+    <div class="row2">
+      <div><label for="fbk-date">예약 날짜</label><input id="fbk-date" type="date"></div>
+      <div><label for="fbk-time">예약 시간</label><input id="fbk-time" type="time"></div>
+    </div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>취소</button><button class="btn">저장</button></div>
   </form>
   <form id="f-ct" hidden>
     <h2 id="fc-t">연락처</h2>
@@ -475,7 +510,7 @@ const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 const VIEWS=['home','todo','jm','sup','info','log'];
 const S={settings:{},todos:new Map(),timeline:new Map(),deadlines:new Map(),supplies:new Map(),refs:{},logs:new Map(),jm:new Map(),contacts:new Map(),vitals:new Map(),names:new Map()};
 let KEY=null,me=ls.get('me'),pending=0,gen=0,loadedOnce=false;
-let sub=ls.get('sub')==='timeline'?'timeline':'deadlines',dlf='open',spf='open',info=ls.get('info')||'money',gFilter='all';
+let sub=ls.get('sub')==='deadlines'?'deadlines':'timeline',dlf='open',spf='open',info=ls.get('info')||'money',gFilter='all';
 
 {const h=location.hash.slice(1);
  if(/^[0-9a-f]{40,}$/i.test(h)){KEY=h;ls.set('key',h)}else KEY=ls.get('key');}
@@ -593,7 +628,8 @@ function renderHome(){
   $('#h-now-t').textContent=focus&&cur&&focus.id!==cur.id?'다음 검진':'지금 시기 검진';
   $('#h-now').innerHTML=(focus?tlCard(focus):'<div class="empty">남은 검진이 없어요.</div>')+
     (next?`<p class="small" style="margin:10px 0 0">그다음 중요 검진: <b>${esc(next.label)}</b> ${esc(next.exam)} · ${esc(fmt(nd))} (${dtxt(diff(nd,today()))})</p>`:'')+
-    (missed?`<p class="small" style="margin:6px 0 0"><span class="late">지난 검진 중 체크 안 한 것 ${missed}개</span> — 전체 보기에서 확인</p>`:'');
+    (missed?`<p class="small" style="margin:6px 0 0"><span class="late">지난 검진 중 체크 안 한 것 ${missed}개</span> — 전체 보기에서 확인</p>`:'')+
+    (()=>{const {need,up}=bookSummary(),other=need.filter(r=>!focus||r.id!==focus.id);return (other.length?`<button type="button" class="bk need" data-go="todo:timeline" data-tlf="book"><span class="bk-i" aria-hidden="true">📅</span><span><b>예약 안 한 검진 ${other.length}개 더</b><br><span>${esc(other.slice(0,2).map(r=>r.exam).join(', '))}${other.length>2?' 등':''}</span></span><em>보기</em></button>`:'')+(up&&(!focus||up.r.id!==focus.id)?`<p class="small" style="margin:8px 0 0">다음 병원 예약: <b style="color:var(--green)">${esc(fmtW(up.d))}${up.r.book_time?' '+esc(up.r.book_time):''}</b> · ${esc(up.r.exam)}</p>`:'')})();
   renderCal();
   // deadlines
   const t=today(),list=[...S.deadlines.values()].filter(x=>!x.done).map(x=>({x,d:dlDate(x)})).filter(o=>o.d);
@@ -649,20 +685,43 @@ function doneClick(e){
 }
 
 /* timeline */
+const fmtW=d=>d?`${d.getMonth()+1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]})`:'';
+const needBook=r=>!r.done&&r.book==='필요';
+function bkHtml(r){
+  if(r.done)return r.book==='완료'?`<div class="small" style="margin-top:6px">예약했던 날: ${esc(fmtW(tlDate(r)))}${r.book_time?' '+esc(r.book_time):''}</div>`:'';
+  const d=tlDate(r),n=d?diff(d,today()):null,id=esc(r.id);
+  if(r.book==='필요')return `<button type="button" class="bk need" data-bk="${id}"><span class="bk-i" aria-hidden="true">📅</span><span><b>예약 필요</b><br><span>${d?`${esc(fmtW(d))} 무렵 (${dtxt(n)})`:'날짜 미정'}</span></span><em>예약했어요</em></button>`;
+  if(r.book==='완료')return `<button type="button" class="bk ok" data-bk="${id}"><span class="bk-i" aria-hidden="true">✓</span><span><b>예약 완료</b><br><span>${d?esc(fmtW(d)):'날짜 미정'}${r.book_time?' '+esc(r.book_time):''}${d?` · ${dtxt(n)}`:''}</span></span><em>변경</em></button>`;
+  return `<button type="button" class="bk-none" data-bk="${id}" data-bkset="필요">+ 병원 예약이 필요하면 눌러 주세요</button>`;
+}
 function tlCard(r){
   const d=tlDate(r),{focus}=currentRow(),isNow=focus&&focus.id===r.id,n=d?diff(d,today()):null;
-  return `<div class="tl ${isNow?'now':''} ${r.done?'done':''}"><button type="button" class="chk" data-done="timeline:${esc(r.id)}" aria-pressed="${!!r.done}" aria-label="${r.done?'완료 취소':'완료'}">${r.done?'✓':''}</button>`+
+  return `<div class="tl ${isNow?'now':''} ${r.done?'done':''} ${needBook(r)?'booking':''}"><button type="button" class="chk" data-done="timeline:${esc(r.id)}" aria-pressed="${!!r.done}" aria-label="${r.done?'완료 취소':'완료'}">${r.done?'✓':''}</button>`+
     `<div><div class="head" style="align-items:baseline"><span class="wk">${esc(r.label)}</span><span class="small">${esc(fmt(d))}${d&&!r.done?` (${dtxt(n)})`:''}${r.fixed_date?' · 날짜 지정':''}${isNow?' · <b class="soon">지금</b>':''}</span></div>`+
-    `<div class="txt">${esc(r.exam)}</div><div class="meta"><span class="chip ${/필수/.test(r.req)?'red':''}">${esc(r.req)}</span>${r.done&&r.done_by?`<span>${esc(NAME(r.done_by))} ${when(r.done_at)} 완료</span>`:''}</div>`+
+    `<div class="txt">${esc(r.exam)}</div><div class="meta"><span class="chip ${/필수/.test(r.req)?'red':''}">${esc(r.req)}</span>${r.done&&r.done_by?`<span>${esc(NAME(r.done_by))} ${when(r.done_at)} 완료</span>`:''}</div>`+bkHtml(r)+
     `<dl>${[['준비',r.prep],['영양제',r.vit],['아빠',r.partner],['비용',r.cost],['메모',r.note]].filter(([,v])=>v&&v!=='—').map(([k,v])=>`<dt>${k}</dt><dd style="white-space:pre-wrap">${esc(v)}</dd>`).join('')}</dl>`+
     `<div style="text-align:end;margin-top:6px"><button type="button" class="btn ghost sm" data-tledit="${esc(r.id)}">수정·메모</button></div></div></div>`;
 }
-function renderTimeline(){
-  const rows=tlRows();let h=`<div class="head"><p class="small" style="margin:0">카드를 체크하면 홈 화면이 다음 검진으로 넘어가요.</p><button type="button" class="btn honey sm" id="tl-add">검진 추가</button></div>`,ph='';
-  for(const r of rows){if(r.phase!==ph){ph=r.phase;h+=`<div class="phase">${esc(ph)}</div>`}h+=tlCard(r)}
-  $('#s-timeline').innerHTML=h+(rows.length?'':'<div class="empty">검진 일정이 없어요.</div>');
+let tlf='all';
+function bookSummary(){
+  const all=tlRows(),need=all.filter(needBook),t=today();
+  const up=all.filter(r=>!r.done&&r.book==='완료').map(r=>({r,d:tlDate(r)})).filter(o=>o.d&&o.d>=t).sort((a,b)=>a.d-b.d)[0];
+  return {need,up};
 }
-function tlClick(e){if(doneClick(e))return;const b=e.target.closest('[data-tledit]');if(b)openTl(b.dataset.tledit);if(e.target.closest('#tl-add'))openTl(null)}
+function renderTimeline(){
+  const all=tlRows(),{need,up}=bookSummary(),rows=tlf==='book'?all.filter(needBook):all;
+  let h=`<div class="head"><p class="small" style="margin:0">카드를 체크하면 홈 화면이 다음 검진으로 넘어가요.</p><button type="button" class="btn honey sm" id="tl-add">검진 추가</button></div>`+
+    `<section class="card" style="padding:14px 16px"><div class="head"><b>${need.length?`<span class="late">예약 필요 ${need.length}개</span>`:'<span style="color:var(--green)">예약할 검진 없음 ✓</span>'}</b>`+
+    `<div class="pills" style="margin:0"><button type="button" class="pill" data-tlf="all" aria-pressed="${tlf==='all'}">전체</button><button type="button" class="pill" data-tlf="book" aria-pressed="${tlf==='book'}">예약 필요만</button></div></div>`+
+    (up?`<p class="small" style="margin:6px 0 0">다음 예약: <b style="color:var(--green)">${esc(fmtW(up.d))}${up.r.book_time?' '+esc(up.r.book_time):''}</b> · ${esc(up.r.exam)} (${dtxt(diff(up.d,today()))})</p>`:'')+`</section>`,ph='';
+  for(const r of rows){if(r.phase!==ph){ph=r.phase;h+=`<div class="phase">${esc(ph)}</div>`}h+=tlCard(r)}
+  $('#s-timeline').innerHTML=h+(rows.length?'':`<div class="empty">${tlf==='book'?'예약할 검진이 없어요.':'검진 일정이 없어요.'}</div>`);
+}
+function tlClick(e){
+  if(doneClick(e))return;
+  const f=e.target.closest('[data-tlf]');if(f){tlf=f.dataset.tlf;renderTimeline();return}
+  const k=e.target.closest('[data-bk]');if(k){openBk(k.dataset.bk,k.dataset.bkset);return}
+  const b=e.target.closest('[data-tledit]');if(b)openTl(b.dataset.tledit);if(e.target.closest('#tl-add'))openTl(null)}
 $('#s-timeline').addEventListener('click',tlClick);
 
 /* ---------- 일정 한눈에 (달력) ---------- */
@@ -670,7 +729,7 @@ let calM=null,calSel=null;
 function calEvents(){
   const ev=[];
   for(const x of S.deadlines.values()){const d=dlDate(x);if(d)ev.push({d,k:'dl',id:x.id,t:x.text,done:x.done})}
-  for(const r of S.timeline.values()){const d=tlDate(r);if(d)ev.push({d,k:'tl',id:r.id,t:`${r.label} · ${r.exam}`,done:r.done})}
+  for(const r of S.timeline.values()){const d=tlDate(r);if(d)ev.push({d,k:'tl',id:r.id,t:`${r.label} · ${r.exam}${r.book==='완료'?' · 예약'+(r.book_time?' '+r.book_time:''):needBook(r)?' · 예약 필요':''}`,done:r.done})}
   const du=due();if(du)ev.push({d:du,k:'due',t:'출산 예정일',done:false});
   const tr=parseD(S.settings.trip_date);if(tr)ev.push({d:tr,k:'trip',t:'일본 태교여행 출발',done:false});
   return ev.sort((a,b)=>a.d-b.d);
@@ -944,7 +1003,7 @@ $('#fn-del').addEventListener('click',e=>arm(e.currentTarget,'삭제',()=>{const
 
 /* ---------- overlay forms ---------- */
 let editing=null;
-const FORMS=['f-due','f-dl','f-tl','f-jm','f-trip','f-sp','f-lg','f-ct','f-vt','f-base','f-nm'];
+const FORMS=['f-bk','f-due','f-dl','f-tl','f-jm','f-trip','f-sp','f-lg','f-ct','f-vt','f-base','f-nm'];
 function openOv(id){$('#ov').hidden=false;FORMS.forEach(f=>$('#'+f).hidden=f!==id);setTimeout(()=>{const i=$('#'+id).querySelector('input,textarea');i&&i.focus()},30)}
 function closeOv(){$('#ov').hidden=true;editing=null}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeOv));
@@ -982,6 +1041,7 @@ function openTl(id){
   const d=id?tlDate(r):null;$('#ftl-date').value=d?iso(d):'';
   for(const k of ['exam','label','req','prep','vit','cost','partner','note'])$('#ftl-'+k).value=r[k]&&r[k]!=='—'?r[k]:'';
   $('#ftl-phase').value=r.phase||(()=>{const p=preg();return !p?'초기':p.w<14?'초기':p.w<28?'중기':'후기'})();
+  $('#ftl-book').value=id?(r.book||''):'필요';$('#ftl-time').value=r.book_time||'';
   $('#ftl-h').textContent=id&&!r.fixed_date?'지금은 예정일 기준으로 계산된 날짜예요. 병원 예약일로 바꾸면 그 날짜로 고정돼요.':'';
   $('#ftl-del').hidden=!id;resetDel('#ftl-del');openOv('f-tl');
 }
@@ -994,10 +1054,32 @@ $('#f-tl').addEventListener('submit',e=>{
   const v=k=>$('#ftl-'+k).value.trim();
   const a={p_id:id,p_label:v('label'),p_phase:$('#ftl-phase').value,p_date:date,p_exam:v('exam'),p_req:v('req')||'선택',p_cost:v('cost'),p_prep:v('prep'),p_vit:v('vit'),p_partner:v('partner'),p_note:v('note')};
   if(!a.p_exam)return;
-  if(id)S.timeline.set(id,{...r,label:a.p_label,phase:a.p_phase,exam:a.p_exam,req:a.p_req,cost:a.p_cost,prep:a.p_prep,vit:a.p_vit,partner:a.p_partner,note:a.p_note,fixed_date:date||null,
+  const bk=$('#ftl-book').value,bt=$('#ftl-time').value,bkChanged=!r||bk!==(r.book||'')||bt!==(r.book_time||'');
+  if(id)S.timeline.set(id,{...r,book:bk,book_time:bt,label:a.p_label,phase:a.p_phase,exam:a.p_exam,req:a.p_req,cost:a.p_cost,prep:a.p_prep,vit:a.p_vit,partner:a.p_partner,note:a.p_note,fixed_date:date||null,
     rel_days:date&&due()?diff(parseD(date),due()):r.rel_days});
   closeOv();renderAll();
-  write(async()=>{const x=await rpc('save_timeline',a);if(x&&x.id){S.timeline.set(x.id,x);renderAll()}});
+  write(async()=>{let x=await rpc('save_timeline',a);
+    if(x&&x.id&&bkChanged)x=await rpc('set_booking',{p_id:x.id,p_book:bk,p_date:null,p_time:bt})||x;
+    if(x&&x.id){S.timeline.set(x.id,x);renderAll()}});
+});
+
+/* 병원 예약 빠른 입력 */
+function openBk(id,preset){
+  const r=S.timeline.get(id);if(!r)return;editing={id};
+  const s=preset!=null?preset:r.book==='필요'?'완료':(r.book||'');
+  document.querySelectorAll('[name="fbk-s"]').forEach(i=>i.checked=i.value===s);
+  $('#fbk-exam').textContent=`${r.label} · ${r.exam}`;
+  const d=tlDate(r);$('#fbk-date').value=d?iso(d):'';$('#fbk-time').value=r.book_time||'';
+  openOv('f-bk');
+}
+$('#f-bk').addEventListener('submit',e=>{
+  e.preventDefault();if(!editing)return;const id=editing.id,r=S.timeline.get(id);if(!r)return;
+  const s=(document.querySelector('[name="fbk-s"]:checked')||{}).value??'',t=$('#fbk-time').value;
+  let date=$('#fbk-date').value||null;const d0=tlDate(r);
+  if(date&&!r.fixed_date&&d0&&date===iso(d0)&&s!=='완료')date=null; /* 날짜 안 바꿨고 아직 예약 전이면 자동 계산 유지 */
+  S.timeline.set(id,{...r,book:s,book_time:t,fixed_date:date||r.fixed_date,rel_days:date&&due()?diff(parseD(date),due()):r.rel_days});
+  closeOv();renderAll();
+  write(async()=>{const x=await rpc('set_booking',{p_id:id,p_book:s,p_date:date,p_time:t});if(x&&x.id){S.timeline.set(x.id,x);renderAll()}});
 });
 $('#ftl-del').addEventListener('click',e=>arm(e.currentTarget,'삭제',()=>{const id=editing&&editing.id;if(!id)return;S.timeline.delete(id);closeOv();renderAll();write(()=>rpc('del_row',{p_tbl:'timeline',p_id:id}))}));
 function openJm(id){
